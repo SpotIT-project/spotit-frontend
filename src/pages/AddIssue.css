@@ -1,57 +1,266 @@
-.container {
-  max-width: 400px;
-  margin: 0 auto;
+.add-issue-container {
+  width: auto;
+  min-height: calc(100vh - 70px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   padding: 20px;
-  background: #f3f3f3;
-  min-height: 100vh;
+  background: linear-gradient(135deg, #f8f7f6 0%, #f3f3f3 100%);
+  background-attachment: fixed;
 }
 
-.subtitle {
-  text-align: center;
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-}
-
-.card {
+/* Card */
+.add-issue-card {
+  width: auto;
+  max-width: 500px;
   background: white;
-  border-radius: 12px;
-  padding: 30px;
+  border-radius: 16px;
+  padding: 40px 28px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.add-issue-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin: 0 0 8px 0;
   text-align: center;
-  margin-bottom: 15px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 }
 
-.upload span {
-  font-size: 30px;
+.add-issue-subtitle {
+  font-size: 14px;
+  color: var(--text);
+  text-align: center;
+  margin-bottom: 30px;
+  line-height: 1.5;
 }
 
-.input {
-  width: 95%;
-  padding: 12px;
-  margin-bottom: 15px;
+/* Form */
+.add-issue-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-h);
+  text-align: left;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 12px 16px;
+  border: 1.5px solid var(--border);
   border-radius: 10px;
-  border: none;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  font-size: 14px;
+  font-family: inherit;
+  background: #f9f9f9;
+  color: var(--text-h);
+  transition: all 0.2s;
 }
 
-.textarea {
-  width: 95%;
-  padding: 12px;
-  height: 100px;
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: white;
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: var(--text);
+}
+
+/* Upload Area */
+.upload-area {
+  position: relative;
+  border: 2px dashed var(--border);
   border-radius: 10px;
-  border: none;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.submit {
-  width: 100%;
-  padding: 14px;
-  background: #3b3b45;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-size: 16px;
+  padding: 32px 20px;
+  text-align: center;
   cursor: pointer;
+  transition: all 0.2s;
+  background: #f9f9f9;
+}
+
+.upload-area:hover {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.upload-icon {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.upload-text {
+  font-size: 14px;
+  color: var(--text);
+  margin: 0;
+}
+
+.upload-input {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Form Buttons */
+.form-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.submit-button,
+.cancel-button {
+  flex: 1;
+  padding: 14px 20px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.submit-button {
+  background: linear-gradient(135deg, #3b3b45 0%, #2a2a31 100%);
+  color: white;
+}
+
+.submit-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(58, 58, 69, 0.3);
+}
+
+.submit-button:active {
+  transform: translateY(0);
+}
+
+.cancel-button {
+  background: transparent;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+
+.cancel-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Dark Mode */
+@media (prefers-color-scheme: dark) {
+  .add-issue-container {
+    background: linear-gradient(135deg, #1a1a22 0%, #16171d 100%);
+  }
+
+  .add-issue-card {
+    background: #1f2028;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: #2a2a34;
+    border-color: var(--border);
+  }
+
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    background: #323241;
+  }
+
+  .upload-area {
+    background: #2a2a34;
+    border-color: var(--border);
+  }
+
+  .upload-area:hover {
+    background: #323241;
+    border-color: var(--accent);
+  }
+
+  .cancel-button {
+    border-color: var(--border);
+  }
+
+  .cancel-button:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+  .add-issue-container {
+    padding: 16px;
+  }
+
+  .add-issue-card {
+    padding: 32px 20px;
+  }
+
+  .add-issue-title {
+    font-size: 24px;
+  }
+
+  .add-issue-subtitle {
+    font-size: 13px;
+    margin-bottom: 24px;
+  }
+
+  .add-issue-form {
+    gap: 16px;
+  }
+
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 11px 14px;
+    font-size: 16px;
+  }
+
+  .upload-area {
+    padding: 24px 16px;
+  }
+
+  .upload-icon {
+    font-size: 28px;
+  }
+
+  .form-buttons {
+    flex-direction: column;
+  }
+
+  .submit-button,
+  .cancel-button {
+    padding: 12px 18px;
+    font-size: 14px;
+  }
+}
+
+/* Tablet Responsive */
+@media (max-width: 768px) {
+  .add-issue-card {
+    max-width: 100%;
+  }
 }

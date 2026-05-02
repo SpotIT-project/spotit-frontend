@@ -23,7 +23,7 @@ export default function Home() {
       category: "Infrastructură",
       status: "În progres",
       votes: 24,
-      image: "https://via.placeholder.com/150x100?text=Groapa",
+      image: "https://placehold.jp/150x100.png?text=Groapa",
     },
     {
       id: 2,
@@ -31,7 +31,7 @@ export default function Home() {
       category: "Iluminat stradal",
       status: "Finalizat",
       votes: 25,
-      image: "https://via.placeholder.com/150x100?text=Lumina",
+      image: "https://placehold.jp/150x100.png?text=Lumina",
     },
     {
       id: 3,
@@ -39,7 +39,7 @@ export default function Home() {
       category: "Curățenie",
       status: "În așteptare",
       votes: 20,
-      image: "https://via.placeholder.com/150x100?text=Gunoi",
+      image: "https://placehold.jp/150x100.png?text=Gunoi",
     },
     {
       id: 4,
@@ -47,7 +47,7 @@ export default function Home() {
       category: "Curățenie",
       status: "În progres",
       votes: 40,
-      image: "https://via.placeholder.com/150x100?text=Transport",
+      image: "https://placehold.jp/150x100.png?text=Transport",
     },
   ];
 
