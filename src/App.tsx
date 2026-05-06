@@ -3,6 +3,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddIssue from "./pages/AddIssue";
+import Profile from "./pages/Profile";
 import Navbar from "./components/Navbar";
 
 function AppContent() {
@@ -18,6 +19,7 @@ function AppContent() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/add-issue" element={<AddIssue />} />
+        <Route path="/profile" element={<Profile />} />
       </Routes>
     </>
   );

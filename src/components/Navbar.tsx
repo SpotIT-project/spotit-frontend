@@ -24,17 +24,14 @@ export default function Navbar() {
           <Link to="/add-issue" className="nav-link">
             Raportează
           </Link>
-          <Link to="/login" className="nav-link">
-            Autentificare
-          </Link>
-          <Link to="/register" className="nav-link nav-link-register">
-            Înregistrare
+          <Link to="/profile" className="nav-link">
+            Profil
           </Link>
         </div>
 
         {/* Hamburger Menu Button - Mobile */}
         <button
-          className="hamburger-btn"
+          className={`hamburger-btn ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Toggle menu"
         >
@@ -44,32 +41,20 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Slide-out Drawer Menu */}
+      {/* Dropdown Menu - Hamburger */}
       {menuOpen && (
         <>
-          <div className="drawer-overlay" onClick={closeMenu}></div>
-          <div className="drawer-menu">
-            {/* Drawer Header */}
-            <div className="drawer-header">
-              <span className="drawer-title">Meniu</span>
-              <button
-                className="drawer-close-btn"
-                onClick={closeMenu}
-                aria-label="Close menu"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Drawer Links */}
-            <div className="drawer-links-container">
-              <Link to="/" className="drawer-link" onClick={closeMenu}>
-                <span className="drawer-link-text">Acasă</span>
-              </Link>
-              <Link to="/add-issue" className="drawer-link" onClick={closeMenu}>
-                <span className="drawer-link-text">Raportează</span>
-              </Link>
-            </div>
+          <div className="menu-overlay" onClick={closeMenu}></div>
+          <div className="dropdown-menu">
+            <Link to="/" className="menu-link" onClick={closeMenu}>
+              Acasă
+            </Link>
+            <Link to="/add-issue" className="menu-link" onClick={closeMenu}>
+              Raportează
+            </Link>
+            <Link to="/profile" className="menu-link" onClick={closeMenu}>
+              Profil
+            </Link>
           </div>
         </>
       )}

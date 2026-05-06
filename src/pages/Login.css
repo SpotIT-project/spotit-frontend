@@ -81,9 +81,7 @@
 }
 
 .password-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
+  display: none;
 }
 
 .password-header label {
@@ -97,6 +95,7 @@
   text-decoration: none;
   font-weight: 500;
   transition: opacity 0.2s;
+  display: none;
 }
 
 .forgot-password-link:hover {

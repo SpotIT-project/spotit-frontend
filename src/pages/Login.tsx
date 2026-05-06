@@ -38,14 +38,9 @@ export default function Login() {
             />
           </div>
 
-          {/* Password Input with Forgot Password Link */}
+          {/* Password Input */}
           <div className="form-group">
-            <div className="password-header">
-              <label htmlFor="password">Parolă</label>
-              <Link to="/forgot-password" className="forgot-password-link">
-                Parolă uitată?
-              </Link>
-            </div>
+            <label htmlFor="password">Parolă</label>
             <input
               id="password"
               type="password"
