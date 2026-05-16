@@ -1,11 +1,16 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user } = useAuth();
 
   const closeMenu = () => setMenuOpen(false);
+
+  const isStaff = user?.role === "Admin" || user?.role === "CityHallEmployee";
+  const isAdmin = user?.role === "Admin";
 
   return (
     <nav className="navbar">
@@ -24,6 +29,16 @@ export default function Navbar() {
           <Link to="/add-issue" className="nav-link">
             Raportează
           </Link>
+          {isStaff && (
+            <Link to="/dashboard" className="nav-link">
+              Panou
+            </Link>
+          )}
+          {isAdmin && (
+            <Link to="/admin" className="nav-link">
+              Admin
+            </Link>
+          )}
           <Link to="/profile" className="nav-link">
             Profil
           </Link>
@@ -52,6 +67,16 @@ export default function Navbar() {
             <Link to="/add-issue" className="menu-link" onClick={closeMenu}>
               Raportează
             </Link>
+            {isStaff && (
+              <Link to="/dashboard" className="menu-link" onClick={closeMenu}>
+                Panou
+              </Link>
+            )}
+            {isAdmin && (
+              <Link to="/admin" className="menu-link" onClick={closeMenu}>
+                Admin
+              </Link>
+            )}
             <Link to="/profile" className="menu-link" onClick={closeMenu}>
               Profil
             </Link>

@@ -1,11 +1,17 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import "./Profile.css";
 
 export default function Profile() {
-  // TODO: Replace with actual user data from auth context/API
-  const isAuthenticated = true;
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-  if (!isAuthenticated) {
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
+
+  if (!user) {
     return (
       <div className="profile-container">
         <div className="profile-empty">
@@ -22,17 +28,9 @@ export default function Profile() {
     );
   }
 
-  // Authenticated user profile
-  const user = {
-    name: "Nume Utilizator",
-    location: "București, Sector 1",
-    avatar: "https://placehold.jp/100x100.png?text=User",
-    stats: {
-      reports: 12,
-      resolved: 8,
-      points: 450,
-    },
-  };
+  // Stats are not yet exposed by the API — placeholder until that endpoint exists.
+  const stats = { reports: 0, resolved: 0, points: 0 };
+  const avatar = "https://placehold.jp/100x100.png?text=User";
 
   return (
     <div className="profile-container">
@@ -44,28 +42,28 @@ export default function Profile() {
       <div className="profile-card">
         {/* Avatar */}
         <div className="profile-avatar">
-          <img src={user.avatar} alt={user.name} />
+          <img src={avatar} alt={user.fullName} />
         </div>
 
         {/* User Details */}
-        <h2 className="profile-name">{user.name}</h2>
+        <h2 className="profile-name">{user.fullName}</h2>
         <div className="profile-location">
           <span className="location-icon">📍</span>
-          <span>{user.location}</span>
+          <span>{user.city}</span>
         </div>
 
         {/* Stats */}
         <div className="profile-stats">
           <div className="stat-item">
-            <div className="stat-number">{user.stats.reports}</div>
+            <div className="stat-number">{stats.reports}</div>
             <div className="stat-label">Rapoarte</div>
           </div>
           <div className="stat-item">
-            <div className="stat-number">{user.stats.resolved}</div>
+            <div className="stat-number">{stats.resolved}</div>
             <div className="stat-label">Rezolvate</div>
           </div>
           <div className="stat-item">
-            <div className="stat-number">{user.stats.points}</div>
+            <div className="stat-number">{stats.points}</div>
             <div className="stat-label">Puncte</div>
           </div>
         </div>
@@ -88,7 +86,7 @@ export default function Profile() {
           <span className="menu-text">Setări</span>
           <span className="menu-arrow">›</span>
         </div>
-        <div className="menu-item logout">
+        <div className="menu-item logout" onClick={handleLogout}>
           <span className="menu-icon">🚪</span>
           <span className="menu-text">Deconectare</span>
           <span className="menu-arrow">›</span>

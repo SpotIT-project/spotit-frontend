@@ -1,14 +1,29 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { getErrorMessage } from "../services/apiClient";
 import "./Login.css";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Login attempt:", { email, password });
+    setError("");
+    setLoading(true);
+    try {
+      await login({ email, password });
+      navigate("/");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -51,9 +66,16 @@ export default function Login() {
             />
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <p style={{ color: "#e03131", fontSize: 14, textAlign: "center", margin: 0 }}>
+              {error}
+            </p>
+          )}
+
           {/* Login Button */}
-          <button type="submit" className="login-button">
-            Intrare în cont
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? "Se conectează..." : "Intrare în cont"}
           </button>
         </form>
 

@@ -1,68 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getPosts } from "../services/postService";
+import { getErrorMessage } from "../services/apiClient";
+import { statusIcon, statusLabel } from "../utils/postStatus";
+import type { Post } from "../types/api";
 import "./Home.css";
 
-interface Issue {
-  id: number;
-  title: string;
-  category: string;
-  status: string;
-  votes: number;
-  image?: string;
-}
+const PLACEHOLDER_IMAGE = "https://placehold.jp/150x100.png?text=SpotIt";
 
 export default function Home() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<"top" | "latest">("top");
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Mock data - will be replaced with API calls
-  const issues: Issue[] = [
-    {
-      id: 1,
-      title: "Groapa pe Strada Republicii",
-      category: "Infrastructură",
-      status: "În progres",
-      votes: 24,
-      image: "https://placehold.jp/150x100.png?text=Groapa",
-    },
-    {
-      id: 2,
-      title: "Lumina stradala defecta in Piata Unirii",
-      category: "Iluminat stradal",
-      status: "Finalizat",
-      votes: 25,
-      image: "https://placehold.jp/150x100.png?text=Lumina",
-    },
-    {
-      id: 3,
-      title: "Gunoi neridicaţ de pe Strada Mihai Viteazul",
-      category: "Curățenie",
-      status: "În așteptare",
-      votes: 20,
-      image: "https://placehold.jp/150x100.png?text=Gunoi",
-    },
-    {
-      id: 4,
-      title: "Murdărie în mijloacele de transport",
-      category: "Curățenie",
-      status: "În progres",
-      votes: 40,
-      image: "https://placehold.jp/150x100.png?text=Transport",
-    },
-  ];
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "În progres":
-        return "📊";
-      case "Finalizat":
-        return "✅";
-      case "În așteptare":
-        return "⏳";
-      default:
-        return "❓";
-    }
-  };
+  useEffect(() => {
+    setLoading(true);
+    setError("");
+    getPosts({ sortByPopularity: filter === "top", pageSize: 20 })
+      .then((result) => setPosts(result.items))
+      .catch((err) => setError(getErrorMessage(err)))
+      .finally(() => setLoading(false));
+  }, [filter]);
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -82,7 +42,7 @@ export default function Home() {
       {/* Header */}
       <div className="home-header">
         <h1 className="home-title">Probleme Urbane</h1>
-        
+
         {/* Filters */}
         <div className="filter-buttons">
           <button
@@ -104,39 +64,46 @@ export default function Home() {
 
       {/* Issues Grid */}
       <div className="issues-container">
-        {issues.map((issue) => (
-          <div
-            key={issue.id}
-            className="issue-card"
-            onClick={() => navigate(`/issue/${issue.id}`)}
-          >
-            {/* Left Content */}
-            <div className="card-content">
-              <div className="card-category">
-                <span className="category-icon">{getCategoryIcon(issue.category)}</span>
-                <span className="category-text">{issue.category}</span>
-              </div>
-              
-              <h3 className="card-title">{issue.title}</h3>
-              
-              <div className="card-status">
-                <span>{getStatusIcon(issue.status)}</span>
-                <span>{issue.status}</span>
-              </div>
-            </div>
+        {loading && <p>Se încarcă...</p>}
+        {!loading && error && <p style={{ color: "#e03131" }}>{error}</p>}
+        {!loading && !error && posts.length === 0 && (
+          <p>Nu există probleme raportate momentan.</p>
+        )}
+        {!loading &&
+          !error &&
+          posts.map((post) => (
+            <div
+              key={post.id}
+              className="issue-card"
+              onClick={() => navigate(`/issue/${post.id}`)}
+            >
+              {/* Left Content */}
+              <div className="card-content">
+                <div className="card-category">
+                  <span className="category-icon">{getCategoryIcon(post.categoryName)}</span>
+                  <span className="category-text">{post.categoryName}</span>
+                </div>
 
-            {/* Right Image */}
-            <div className="card-image">
-              <img src={issue.image} alt={issue.title} />
-            </div>
+                <h3 className="card-title">{post.title}</h3>
 
-            {/* Bottom Votes */}
-            <div className="card-votes">
-              <span className="vote-icon">⭐</span>
-              <span className="vote-count">{issue.votes} susțineri</span>
+                <div className="card-status">
+                  <span>{statusIcon(post.status)}</span>
+                  <span>{statusLabel(post.status)}</span>
+                </div>
+              </div>
+
+              {/* Right Image */}
+              <div className="card-image">
+                <img src={post.photoUrl ?? PLACEHOLDER_IMAGE} alt={post.title} />
+              </div>
+
+              {/* Bottom Votes */}
+              <div className="card-votes">
+                <span className="vote-icon">⭐</span>
+                <span className="vote-count">{post.likesCount} susțineri</span>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
       </div>
 
       {/* Floating Action Button */}

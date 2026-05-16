@@ -3,8 +3,15 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import AddIssue from "./pages/AddIssue";
+import IssueDetail from "./pages/IssueDetail";
 import Profile from "./pages/Profile";
+import Dashboard from "./pages/Dashboard";
+import Admin from "./pages/Admin";
 import Navbar from "./components/Navbar";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./components/ProtectedRoute";
+import RoleRoute from "./components/RoleRoute";
+import MuiThemeProvider from "./components/MuiThemeProvider";
 
 function AppContent() {
   const location = useLocation();
@@ -18,8 +25,46 @@ function AppContent() {
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/add-issue" element={<AddIssue />} />
-        <Route path="/profile" element={<Profile />} />
+        <Route
+          path="/add-issue"
+          element={
+            <ProtectedRoute>
+              <AddIssue />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/issue/:id"
+          element={
+            <ProtectedRoute>
+              <IssueDetail />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <RoleRoute roles={["Admin", "CityHallEmployee"]}>
+              <Dashboard />
+            </RoleRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <RoleRoute roles={["Admin"]}>
+              <Admin />
+            </RoleRoute>
+          }
+        />
       </Routes>
     </>
   );
@@ -28,7 +73,11 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      <AppContent />
+      <MuiThemeProvider>
+        <AuthProvider>
+          <AppContent />
+        </AuthProvider>
+      </MuiThemeProvider>
     </BrowserRouter>
   );
 }

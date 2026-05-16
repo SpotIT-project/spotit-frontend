@@ -1,5 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { getCategories } from "../services/categoryService";
+import { createPost, uploadPhoto } from "../services/postService";
+import { getErrorMessage } from "../services/apiClient";
+import type { Category } from "../types/api";
 import "./AddIssue.css";
 
 export default function AddIssue() {
@@ -8,10 +12,41 @@ export default function AddIssue() {
   const [location, setLocation] = useState("");
   const [category, setCategory] = useState("");
   const [details, setDetails] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    getCategories()
+      .then(setCategories)
+      .catch((err) => setError(getErrorMessage(err)));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Issue submitted:", { title, location, category, details });
+    setError("");
+    setLoading(true);
+    // The backend post has no dedicated location field, so we keep it in the description.
+    const description = details.trim()
+      ? `Locație: ${location}\n\n${details.trim()}`
+      : `Locație: ${location}`;
+    try {
+      const { id } = await createPost({
+        title,
+        description,
+        categoryId: Number(category),
+        isAnonymous: false,
+      });
+      if (file) {
+        await uploadPhoto(id, file);
+      }
+      navigate("/");
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -39,8 +74,15 @@ export default function AddIssue() {
             <label>Adaugă o poză (opțional)</label>
             <div className="upload-area">
               <span className="upload-icon">📷</span>
-              <p className="upload-text">Click pentru a încărca imagine</p>
-              <input type="file" accept="image/*" className="upload-input" />
+              <p className="upload-text">
+                {file ? file.name : "Click pentru a încărca imagine"}
+              </p>
+              <input
+                type="file"
+                accept="image/*"
+                className="upload-input"
+                onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              />
             </div>
           </div>
 
@@ -67,11 +109,11 @@ export default function AddIssue() {
               required
             >
               <option value="">Selectează categoria</option>
-              <option value="infrastructure">Infrastructură</option>
-              <option value="lighting">Iluminat stradal</option>
-              <option value="cleanliness">Curățenie</option>
-              <option value="parking">Parcare</option>
-              <option value="other">Altele</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -87,10 +129,17 @@ export default function AddIssue() {
             />
           </div>
 
+          {/* Error Message */}
+          {error && (
+            <p style={{ color: "#e03131", fontSize: 14, textAlign: "center", margin: 0 }}>
+              {error}
+            </p>
+          )}
+
           {/* Buttons */}
           <div className="form-buttons">
-            <button type="submit" className="submit-button">
-              Trimite raport
+            <button type="submit" className="submit-button" disabled={loading}>
+              {loading ? "Se trimite..." : "Trimite raport"}
             </button>
             <button
               type="button"
