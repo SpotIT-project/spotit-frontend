@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import "./Navbar.css";
 
@@ -15,19 +15,17 @@ export default function Navbar() {
   return (
     <nav className="navbar">
       <div className="navbar-container">
-        {/* Logo */}
         <Link to="/" className="navbar-logo" onClick={closeMenu}>
           <img src="/Logo.png" alt="SpotIt" className="navbar-logo-icon" />
           <span className="navbar-logo-text">SpotIt</span>
         </Link>
 
-        {/* Navigation Links - Desktop */}
         <div className="navbar-links">
           <Link to="/" className="nav-link">
-            Acasă
+            Acasa
           </Link>
           <Link to="/add-issue" className="nav-link">
-            Raportează
+            Raporteaza
           </Link>
           {isStaff && (
             <Link to="/dashboard" className="nav-link">
@@ -44,7 +42,6 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Hamburger Menu Button - Mobile */}
         <button
           className={`hamburger-btn ${menuOpen ? "active" : ""}`}
           onClick={() => setMenuOpen(!menuOpen)}
@@ -56,16 +53,15 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Dropdown Menu - Hamburger */}
       {menuOpen && (
         <>
           <div className="menu-overlay" onClick={closeMenu}></div>
           <div className="dropdown-menu">
             <Link to="/" className="menu-link" onClick={closeMenu}>
-              Acasă
+              Acasa
             </Link>
             <Link to="/add-issue" className="menu-link" onClick={closeMenu}>
-              Raportează
+              Raporteaza
             </Link>
             {isStaff && (
               <Link to="/dashboard" className="menu-link" onClick={closeMenu}>

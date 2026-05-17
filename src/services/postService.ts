@@ -21,6 +21,22 @@ export function getPosts(params: GetPostsParams = {}): Promise<PagedResult<Post>
   return apiRequest<PagedResult<Post>>(`/api/posts${qs ? `?${qs}` : ""}`, { method: "GET" });
 }
 
+export async function getPostsByAuthor(authorId: string): Promise<Post[]> {
+  const firstPage = await getPosts({ page: 1, pageSize: 20 });
+  const remainingPages = Array.from(
+    { length: Math.max(0, firstPage.totalPages - 1) },
+    (_, index) => index + 2,
+  );
+
+  const remainingResults = await Promise.all(
+    remainingPages.map((page) => getPosts({ page, pageSize: 20 })),
+  );
+
+  return [firstPage, ...remainingResults]
+    .flatMap((result) => result.items)
+    .filter((post) => post.authorId === authorId);
+}
+
 export function getPostById(id: string): Promise<Post> {
   return apiRequest<Post>(`/api/posts/${id}`, { method: "GET" });
 }

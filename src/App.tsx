@@ -5,6 +5,8 @@ import Register from "./pages/Register";
 import AddIssue from "./pages/AddIssue";
 import IssueDetail from "./pages/IssueDetail";
 import Profile from "./pages/Profile";
+import MyReports from "./pages/MyReports";
+import ProfileSettings from "./pages/ProfileSettings";
 import Dashboard from "./pages/Dashboard";
 import Admin from "./pages/Admin";
 import Navbar from "./components/Navbar";
@@ -15,7 +17,7 @@ import MuiThemeProvider from "./components/MuiThemeProvider";
 
 function AppContent() {
   const location = useLocation();
-  const hideNavbarRoutes = ["/login", "/register"];
+  const hideNavbarRoutes = ["/login", "/register", "/profile/reports", "/profile/settings"];
   const showNavbar = !hideNavbarRoutes.includes(location.pathname);
 
   return (
@@ -46,6 +48,22 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <Profile />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/reports"
+          element={
+            <ProtectedRoute>
+              <MyReports />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/settings"
+          element={
+            <ProtectedRoute>
+              <ProfileSettings />
             </ProtectedRoute>
           }
         />

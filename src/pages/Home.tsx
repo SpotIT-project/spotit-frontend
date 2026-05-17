@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getPosts } from "../services/postService";
-import { getErrorMessage } from "../services/apiClient";
+import { getApiAssetUrl, getErrorMessage } from "../services/apiClient";
 import { statusIcon, statusLabel } from "../utils/postStatus";
 import type { Post } from "../types/api";
 import "./Home.css";
@@ -94,7 +94,13 @@ export default function Home() {
 
               {/* Right Image */}
               <div className="card-image">
-                <img src={post.photoUrl ?? PLACEHOLDER_IMAGE} alt={post.title} />
+                <img
+                  src={getApiAssetUrl(post.photoUrl) ?? PLACEHOLDER_IMAGE}
+                  alt={post.title}
+                  onError={(e) => {
+                    e.currentTarget.src = PLACEHOLDER_IMAGE;
+                  }}
+                />
               </div>
 
               {/* Bottom Votes */}

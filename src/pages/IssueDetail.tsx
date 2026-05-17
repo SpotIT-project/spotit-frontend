@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   deletePost,
@@ -9,7 +9,7 @@ import {
   updatePostStatus,
 } from "../services/postService";
 import { addComment, getComments } from "../services/commentService";
-import { getErrorMessage } from "../services/apiClient";
+import { ApiError, getApiAssetUrl, getErrorMessage } from "../services/apiClient";
 import { useAuth } from "../context/AuthContext";
 import {
   STATUS_OPTIONS,
@@ -19,6 +19,39 @@ import {
 } from "../utils/postStatus";
 import type { Comment, Post, StatusHistoryEntry } from "../types/api";
 import "./IssueDetail.css";
+
+const PLACEHOLDER_IMAGE = "https://placehold.jp/600x360.png?text=SpotIt";
+
+function getLikedStorageKey(userId: string): string {
+  return `spotit-liked-posts:${userId}`;
+}
+
+function getStoredLikedPosts(userId?: string): string[] {
+  if (!userId) return [];
+
+  try {
+    return JSON.parse(localStorage.getItem(getLikedStorageKey(userId)) ?? "[]");
+  } catch {
+    return [];
+  }
+}
+
+function isStoredLikedPost(userId: string | undefined, postId: string): boolean {
+  return getStoredLikedPosts(userId).includes(postId);
+}
+
+function storeLikedPost(userId: string | undefined, postId: string) {
+  if (!userId) return;
+  const likedPosts = new Set(getStoredLikedPosts(userId));
+  likedPosts.add(postId);
+  localStorage.setItem(getLikedStorageKey(userId), JSON.stringify([...likedPosts]));
+}
+
+function removeStoredLikedPost(userId: string | undefined, postId: string) {
+  if (!userId) return;
+  const likedPosts = getStoredLikedPosts(userId).filter((id) => id !== postId);
+  localStorage.setItem(getLikedStorageKey(userId), JSON.stringify(likedPosts));
+}
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("ro-RO", {
@@ -54,25 +87,30 @@ export default function IssueDetail() {
 
   const [deleteError, setDeleteError] = useState("");
 
-  const loadPost = (postId: string) =>
-    Promise.all([getPostById(postId), getStatusHistory(postId)]).then(
-      ([postData, historyData]) => {
-        setPost(postData);
-        setLikes(postData.likesCount);
-        setStatusValue(postData.status);
-        setHistory(historyData);
-      },
-    );
+  const loadPost = useCallback(
+    (postId: string) =>
+      Promise.all([getPostById(postId), getStatusHistory(postId)]).then(
+        ([postData, historyData]) => {
+          setPost(postData);
+          setLikes(postData.likesCount);
+          setLiked(isStoredLikedPost(user?.id, postData.id));
+          setStatusValue(postData.status);
+          setHistory(historyData);
+        },
+      ),
+    [user?.id],
+  );
 
   useEffect(() => {
     if (!id) return;
-    setLoading(true);
-    setError("");
     Promise.all([loadPost(id), getComments(id)])
-      .then(([, commentData]) => setComments(commentData.items))
+      .then(([, commentData]) => {
+        setError("");
+        setComments(commentData.items);
+      })
       .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, loadPost]);
 
   const handleToggleLike = async () => {
     if (!id) return;
@@ -81,7 +119,18 @@ export default function IssueDetail() {
     setLikes((n) => n + (wasLiked ? -1 : 1));
     try {
       await (wasLiked ? unlikePost(id) : likePost(id));
-    } catch {
+      if (wasLiked) {
+        removeStoredLikedPost(user?.id, id);
+      } else {
+        storeLikedPost(user?.id, id);
+      }
+    } catch (err) {
+      if (!wasLiked && err instanceof ApiError && [400, 409].includes(err.status)) {
+        setLiked(true);
+        setLikes((n) => n - 1);
+        storeLikedPost(user?.id, id);
+        return;
+      }
       setLiked(wasLiked);
       setLikes((n) => n + (wasLiked ? 1 : -1));
     }
@@ -153,6 +202,7 @@ export default function IssueDetail() {
 
   const canDelete =
     user?.role === "Admin" || (!!post.authorId && post.authorId === user?.id);
+  const photoUrl = getApiAssetUrl(post.photoUrl);
 
   return (
     <div className="issue-detail-container">
@@ -162,9 +212,15 @@ export default function IssueDetail() {
 
       {/* Post Card */}
       <div className="issue-detail-card">
-        {post.photoUrl && (
+        {photoUrl && (
           <div className="detail-image">
-            <img src={post.photoUrl} alt={post.title} />
+            <img
+              src={photoUrl}
+              alt={post.title}
+              onError={(e) => {
+                e.currentTarget.src = PLACEHOLDER_IMAGE;
+              }}
+            />
           </div>
         )}
 

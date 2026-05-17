@@ -1,5 +1,21 @@
 const API_URL = import.meta.env.VITE_API_URL;
 
+export function getApiAssetUrl(url?: string | null): string | undefined {
+  if (!url) {
+    return undefined;
+  }
+
+  if (/^(https?:|data:|blob:)/i.test(url)) {
+    return url;
+  }
+
+  if (!API_URL) {
+    return url;
+  }
+
+  return `${API_URL.replace(/\/$/, "")}/${url.replace(/^\//, "")}`;
+}
+
 export class ApiError extends Error {
   status: number;
   errors?: Record<string, string[]>;

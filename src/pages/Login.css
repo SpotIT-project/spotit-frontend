@@ -14,11 +14,16 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 40px;
   font-weight: 600;
   color: var(--text-h);
   font-size: 20px;
+  padding: 8px 14px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f3f4f6;
+  box-shadow: 0 1px 4px rgba(8, 6, 13, 0.08);
 }
 
 .logo-icon {
@@ -205,6 +210,12 @@
   .login-card {
     background: #1f2028;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .logo {
+    background: #adadad;
+    border-color: #3a3d48;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
   }
 
   .form-group input {
