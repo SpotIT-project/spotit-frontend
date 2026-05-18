@@ -33,8 +33,16 @@ async function parseError(res: Response): Promise<ApiError> {
   let errors: Record<string, string[]> | undefined;
   try {
     const body = await res.json();
-    message = body.message ?? body.title ?? message;
-    errors = body.errors;
+    if (Array.isArray(body)) {
+      // ASP.NET Identity returns [{code, description}] on validation failure
+      message = body
+        .map((e: { description?: string }) => e.description)
+        .filter(Boolean)
+        .join(". ");
+    } else {
+      message = body.message ?? body.title ?? message;
+      errors = body.errors;
+    }
   } catch {
     // response had no JSON body
   }
